@@ -1,0 +1,35 @@
+service: myauto-rekognition
+
+provider:
+  name: aws
+  runtime: python3.11
+  region: us-west-2
+  iam:
+    role: arn:aws:iam::733709148288:role/LabRole
+
+functions:
+  myAutoHandler:
+    handler: handler.handler
+    events:
+      - s3:
+          bucket: myauto-rekognition
+          event: s3:ObjectCreated:*
+
+resources:
+  Resources:
+    RekognitionTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: rekogintionAnalysesDB
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: image_key
+            AttributeType: S
+        KeySchema:
+          - AttributeName: image_key
+            KeyType: HASH
+
+package:
+  patterns:
+    - "!**/**"
+    - handler.py
